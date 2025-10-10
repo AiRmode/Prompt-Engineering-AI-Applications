@@ -1,0 +1,78 @@
+╔══════════════════════════════════════════════════════════════╗
+║         🔧 QUICK FIX - Vite Proxy Not Working               ║
+╚══════════════════════════════════════════════════════════════╝
+
+PROBLEM: Requests going to localhost:3000 instead of localhost:8080
+  ❌ POST http://localhost:3000/api/v1/upload 404 (Not Found)
+
+ROOT CAUSE: Vite dev server needs restart to load proxy config
+
+═══════════════════════════════════════════════════════════════
+                        THE FIX
+═══════════════════════════════════════════════════════════════
+
+1️⃣  STOP THE UI DEV SERVER
+   Go to the terminal running the UI
+   Press Ctrl+C
+
+2️⃣  RESTART THE UI
+   cd /Users/oshevchuk/git/GD/Prompt-Engineering-AI-Applications-J/ui
+   npm run dev
+
+3️⃣  VERIFY PROXY IS LOADED
+   You should see in the terminal:
+   "Local:   http://localhost:3000/"
+   
+   The proxy configuration should now be active!
+
+4️⃣  TEST UPLOAD
+   Open http://localhost:3000
+   Click "Upload DDL Schema"
+   Select a file
+   
+   ✅ Should work now!
+
+═══════════════════════════════════════════════════════════════
+                      WHY THIS HAPPENS
+═══════════════════════════════════════════════════════════════
+
+Vite proxy configuration (vite.config.js):
+  proxy: {
+    '/api': {
+      target: 'http://localhost:8080',
+      changeOrigin: true
+    }
+  }
+
+This configuration is only loaded when Vite starts.
+Changes to vite.config.js require a restart!
+
+Before restart: /api/v1/upload → localhost:3000 (404)
+After restart:  /api/v1/upload → localhost:8080 (proxied) ✅
+
+═══════════════════════════════════════════════════════════════
+                      BOTH SERVERS NEEDED
+═══════════════════════════════════════════════════════════════
+
+Terminal 1 - Backend (port 8080):
+  cd /Users/oshevchuk/git/GD/Prompt-Engineering-AI-Applications-J
+  mvn spring-boot:run
+  ✅ Should show: "Started GeminiLlmServiceApplication"
+
+Terminal 2 - UI (port 3000):
+  cd /Users/oshevchuk/git/GD/Prompt-Engineering-AI-Applications-J/ui
+  npm run dev
+  ✅ Should show: "Local: http://localhost:3000/"
+
+═══════════════════════════════════════════════════════════════
+                      VERIFICATION
+═══════════════════════════════════════════════════════════════
+
+After restarting UI, check browser Network tab:
+  ✅ Request URL should still show: localhost:3000/api/v1/upload
+  ✅ But it will be proxied to: localhost:8080/api/v1/upload
+  ✅ Response should be JSON (not HTML)
+
+═══════════════════════════════════════════════════════════════
+
+

@@ -1,0 +1,66 @@
+╔══════════════════════════════════════════════════════════════╗
+║         🔧 QUICK FIX - Upload Error (404/500)               ║
+╚══════════════════════════════════════════════════════════════╝
+
+PROBLEM: Upload button shows errors like:
+  ❌ "Backend API not found"
+  ❌ "Failed to execute 'json' on 'Response'"
+  ❌ 404 or 500 errors in browser console
+
+ROOT CAUSE: Backend controller not loaded (needs rebuild)
+
+═══════════════════════════════════════════════════════════════
+                        THE FIX
+═══════════════════════════════════════════════════════════════
+
+1️⃣  STOP BACKEND (if running)
+   Press Ctrl+C in backend terminal
+
+2️⃣  REBUILD & START BACKEND
+   cd /Users/oshevchuk/git/GD/Prompt-Engineering-AI-Applications-J
+   export GOOGLE_API_KEY=your_actual_key_here
+   mvn clean package && mvn spring-boot:run
+
+3️⃣  WAIT FOR THIS MESSAGE:
+   "Started GeminiLlmServiceApplication in X.XXX seconds"
+
+4️⃣  TEST (in a new terminal):
+   curl http://localhost:8080/api/v1/health
+   
+   ✅ Should return: "Service is running"
+
+5️⃣  TRY UPLOAD FROM UI
+   Open http://localhost:3000
+   Click "Upload DDL Schema"
+   Select a file
+   
+   ✅ Should show: Green success message
+
+═══════════════════════════════════════════════════════════════
+                      VERIFICATION
+═══════════════════════════════════════════════════════════════
+
+Run automated check:
+  ./troubleshoot.sh
+
+All should show ✅:
+  ✅ Backend server is running on port 8080
+  ✅ Health endpoint is working
+  ✅ Upload endpoint is working
+  ✅ UI is running on port 3000
+
+═══════════════════════════════════════════════════════════════
+                    STILL NOT WORKING?
+═══════════════════════════════════════════════════════════════
+
+Check these:
+  □ Is GOOGLE_API_KEY set? → echo $GOOGLE_API_KEY
+  □ Is port 8080 free? → lsof -i :8080
+  □ Any compilation errors? → mvn compile
+  □ Check backend logs for errors
+
+═══════════════════════════════════════════════════════════════
+
+📚 Detailed docs: See FIX_GUIDE.md or ISSUE_RESOLUTION.md
+🔧 Auto-diagnose: Run ./troubleshoot.sh
+
