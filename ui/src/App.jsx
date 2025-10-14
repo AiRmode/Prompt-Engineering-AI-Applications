@@ -236,6 +236,9 @@ function App() {
     setIsGenerating(true)
     setGenerationResponse('')
     setGenerationError('')
+    // Clear previous data preview
+    setParsedData(null)
+    setSelectedTable('')
     
     try {
       const response = await fetch(getApiUrl(API_CONFIG.MESSAGE_ENDPOINT), {
