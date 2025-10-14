@@ -22,6 +22,7 @@ function App() {
   const [generationError, setGenerationError] = useState('')
   const [parsedData, setParsedData] = useState(null)
   const [selectedTable, setSelectedTable] = useState('')
+  const [isResponseExpanded, setIsResponseExpanded] = useState(false)
 
   // Fetch DDL files from API
   useEffect(() => {
@@ -236,6 +237,7 @@ function App() {
     setIsGenerating(true)
     setGenerationResponse('')
     setGenerationError('')
+    setIsResponseExpanded(false)
     // Clear previous data preview
     setParsedData(null)
     setSelectedTable('')
@@ -438,8 +440,21 @@ function App() {
           )}
           
           {generationResponse && (
-            <div className="status-message success">
-              ✅ Response: {generationResponse}
+            <div 
+              className={`status-message success collapsible ${isResponseExpanded ? 'expanded' : 'collapsed'}`}
+              onClick={() => setIsResponseExpanded(!isResponseExpanded)}
+              title="Click to expand/collapse"
+            >
+              <div className="status-message-header">
+                <span>✅ Response:</span>
+                <span className="expand-icon">{isResponseExpanded ? '▼' : '▶'}</span>
+              </div>
+              <div className="status-message-content">
+                {isResponseExpanded 
+                  ? generationResponse 
+                  : generationResponse.split('\n')[0] + (generationResponse.includes('\n') ? '...' : '')
+                }
+              </div>
             </div>
           )}
           

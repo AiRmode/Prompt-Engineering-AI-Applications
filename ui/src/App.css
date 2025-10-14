@@ -109,6 +109,51 @@
   font-size: 0.8em;
 }
 
+/* Collapsible status message */
+.status-message.collapsible {
+  flex-direction: column;
+  align-items: stretch;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.status-message.collapsible:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.status-message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.expand-icon {
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+.status-message-content {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background-color: rgba(0, 0, 0, 0.05);
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.status-message.collapsible.collapsed .status-message-content {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: none;
+}
+
 .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
 .panel-title { font-weight: 700; }
 
