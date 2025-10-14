@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import './App.css'
 import { API_CONFIG, getApiUrl } from './config'
+import JSZip from 'jszip'
 
 function App() {
   const [activeSection, setActiveSection] = useState('Data Generation')
@@ -148,6 +149,76 @@ function App() {
       .split('_')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ')
+  }
+
+  // Function to convert table data to CSV format
+  function convertToCSV(tableName, tableData) {
+    if (!tableData || tableData.length === 0) {
+      return ''
+    }
+
+    // Get column headers from the first row
+    const headers = Object.keys(tableData[0])
+    
+    // Create CSV header row
+    const csvHeader = headers.join(',')
+    
+    // Create CSV data rows
+    const csvRows = tableData.map(row => {
+      return headers.map(header => {
+        const value = row[header]
+        // Handle null/undefined values
+        if (value === null || value === undefined) {
+          return ''
+        }
+        // Escape quotes and wrap in quotes if contains comma, quote, or newline
+        const stringValue = String(value)
+        if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
+          return `"${stringValue.replace(/"/g, '""')}"`
+        }
+        return stringValue
+      }).join(',')
+    })
+    
+    return [csvHeader, ...csvRows].join('\n')
+  }
+
+  // Function to download all tables as CSV files in a ZIP archive
+  async function handleDownloadAll() {
+    if (!parsedData || Object.keys(parsedData).length === 0) {
+      alert('No data available to download')
+      return
+    }
+
+    try {
+      const zip = new JSZip()
+      
+      // Convert each table to CSV and add to zip
+      Object.keys(parsedData).forEach(tableName => {
+        const csvContent = convertToCSV(tableName, parsedData[tableName])
+        if (csvContent) {
+          zip.file(`${tableName}.csv`, csvContent)
+        }
+      })
+      
+      // Generate the zip file
+      const zipBlob = await zip.generateAsync({ type: 'blob' })
+      
+      // Create download link
+      const url = URL.createObjectURL(zipBlob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'data_export.zip'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      
+      // Clean up the URL object
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      console.error('Error creating zip file:', error)
+      alert('Failed to create download file. Please try again.')
+    }
   }
 
   async function handleGenerate() {
@@ -445,6 +516,16 @@ function App() {
                           {Object.keys(parsedData[selectedTable][0]).map(column => (
                             <th key={column} title={column}>{formatColumnName(column)}</th>
                           ))}
+                          <th style={{ width: '100px', textAlign: 'center' }}>
+                            <button 
+                              className="download-all-button"
+                              onClick={handleDownloadAll}
+                              title="Download all tables as CSV files in ZIP archive"
+                            >
+                              <span style={{ marginRight: '5px' }}>⬇️</span>
+                              All
+                            </button>
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
@@ -457,6 +538,7 @@ function App() {
                                   : '—'}
                               </td>
                             ))}
+                            <td></td>
                           </tr>
                         ))}
                       </tbody>
