@@ -1,5 +1,6 @@
 package com.griddynamics.controller;
 
+import com.griddynamics.dto.FileListResponse;
 import com.griddynamics.dto.FileUploadResponse;
 import com.griddynamics.dto.MessageRequest;
 import com.griddynamics.dto.MessageResponse;
@@ -40,8 +41,8 @@ public class GeminiController {
                 consumes = MediaType.APPLICATION_JSON_VALUE,
                 produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<MessageResponse> sendMessage(@Valid @RequestBody MessageRequest request) {
-        logger.info("Received message request with prompt: {}", request.getPrompt());
-        
+        logger.info("Received message request with prompt: {} and with context: {}", request.getPrompt(), request.getContext());
+
         MessageResponse response = geminiService.generateContent(request);
         
         if (response.isSuccess()) {
@@ -86,6 +87,25 @@ public class GeminiController {
             logger.error("Error reading file: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
                     .body(new FileUploadResponse("Error reading file: " + e.getMessage(), false));
+        }
+    }
+
+    /**
+     * Get list of all files in the savedData directory.
+     *
+     * @return JSON array of file names
+     */
+    @GetMapping(value = "/files", 
+                produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<FileListResponse> listFiles() {
+        logger.info("Received request to list saved files");
+        
+        FileListResponse response = geminiService.listSavedFiles();
+        
+        if (response.isSuccess()) {
+            return ResponseEntity.ok(response);
+        } else {
+            return ResponseEntity.badRequest().body(response);
         }
     }
 
